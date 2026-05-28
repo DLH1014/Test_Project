@@ -36,3 +36,36 @@ def test_list_notes_summary_first_line(service: NotesService, notes_dir: str):
         f.write("这是第一行\n\n第二行")
     notes = service.list_notes()
     assert notes[0]["summary"] == "这是第一行"
+
+
+def test_list_notes_summary_strips_hash(service: NotesService, notes_dir: str):
+    """如果第一行以 # 开头，摘要应去除 # 前缀"""
+    import os
+    path = os.path.join(notes_dir, "hashed.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# My Great Note\n\nContent here")
+    notes = service.list_notes()
+    assert notes[0]["summary"] == "My Great Note"
+
+
+def test_list_notes_prefix_traversal_prevention(service: NotesService):
+    """prefix 参数应防止路径穿越"""
+    with pytest.raises(ValueError):
+        service.list_notes(prefix="../../etc")
+
+
+def test_safe_path_valid(service: NotesService, notes_dir: str):
+    """_safe_path 应返回合法路径"""
+    import os
+    os.makedirs(os.path.join(notes_dir, "sub"), exist_ok=True)
+    p = service._safe_path("sub/note")
+    assert p.name == "note.md"
+    assert str(p.parent).endswith("sub")
+
+
+def test_safe_path_traversal(service: NotesService):
+    """_safe_path 应拒绝路径穿越"""
+    with pytest.raises(ValueError):
+        service._safe_path("../../etc/passwd")
+    with pytest.raises(ValueError):
+        service._safe_path("../secret.md")

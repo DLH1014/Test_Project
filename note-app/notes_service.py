@@ -1,5 +1,3 @@
-import os
-import re
 from pathlib import Path
 from typing import List, Dict
 from datetime import datetime
@@ -24,9 +22,13 @@ class NotesService:
 
     def list_notes(self, prefix: str = "") -> List[Dict]:
         """列出所有笔记，返回元数据列表"""
-        base = self.notes_dir
         if prefix:
-            base = base / prefix
+            clean = Path(prefix).as_posix().lstrip("/")
+            base = (self.notes_dir / clean).resolve()
+            if not str(base).startswith(str(self.notes_dir)):
+                raise ValueError("Path traversal detected")
+        else:
+            base = self.notes_dir
         if not base.exists():
             return []
 
