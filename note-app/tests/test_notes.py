@@ -114,6 +114,12 @@ def test_update_note(service: NotesService, notes_dir: str):
     assert content == "新的内容"
 
 
+def test_update_note_not_found(service: NotesService):
+    """更新不存在的笔记应抛异常"""
+    with pytest.raises(FileNotFoundError):
+        service.update_note("不存在的笔记.md", "内容")
+
+
 def test_delete_note(service: NotesService, notes_dir: str):
     """删除笔记"""
     import os

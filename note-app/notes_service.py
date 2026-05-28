@@ -76,6 +76,8 @@ class NotesService:
     def update_note(self, note_path: str, content: str) -> None:
         """写入笔记内容"""
         p = self._safe_path(note_path)
+        if not p.exists():
+            raise FileNotFoundError(f"Note not found: {note_path}")
         p.write_text(content, encoding="utf-8")
 
     def delete_note(self, note_path: str) -> None:
