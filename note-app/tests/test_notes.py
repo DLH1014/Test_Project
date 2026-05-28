@@ -132,3 +132,28 @@ def test_delete_note_not_found(service: NotesService):
     """删除不存在的笔记应抛异常"""
     with pytest.raises(FileNotFoundError):
         service.delete_note("不存在.md")
+
+
+def test_search(service: NotesService):
+    """搜索应匹配笔记内容"""
+    service.create_note("Python教程")
+    service.create_note("Java教程")
+    service.create_note("购物清单")
+
+    results = service.search("教程")
+    assert len(results) == 2
+    assert all("教程" in r["summary"] for r in results)
+
+
+def test_search_no_match(service: NotesService):
+    """无匹配时返回空列表"""
+    service.create_note("测试笔记")
+    results = service.search("不存在的内容")
+    assert results == []
+
+
+def test_search_case_insensitive(service: NotesService):
+    """搜索应忽略大小写"""
+    service.create_note("API Documentation")
+    results = service.search("api")
+    assert len(results) == 1

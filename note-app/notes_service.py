@@ -86,3 +86,18 @@ class NotesService:
         if not p.exists():
             raise FileNotFoundError(f"Note not found: {note_path}")
         p.unlink()
+
+    def search(self, query: str) -> List[Dict]:
+        """全文搜索笔记内容（大小写不敏感）"""
+        if not query.strip():
+            return []
+        results = []
+        query_lower = query.lower()
+        for note in self.list_notes():
+            try:
+                content = self.get_note(note["path"])
+                if query_lower in content.lower():
+                    results.append(note)
+            except (FileNotFoundError, IOError):
+                continue
+        return results
