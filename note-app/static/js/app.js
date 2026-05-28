@@ -102,3 +102,90 @@ function escapeHtml(text) {
 }
 
 document.addEventListener('DOMContentLoaded', loadNotes);
+
+// ---- 编辑器页面逻辑 ----
+
+if (document.getElementById('editor')) {
+  const editor = document.getElementById('editor');
+  const previewPane = document.getElementById('preview-pane');
+  const previewContent = document.getElementById('preview-content');
+  const saveBtn = document.getElementById('save-btn');
+  const previewToggle = document.getElementById('preview-toggle');
+  const saveStatus = document.getElementById('save-status');
+  const path = window.location.pathname.replace('/edit/', '');
+
+  let isDirty = false;
+  let saveTimer;
+
+  async function loadNote() {
+    try {
+      const data = await API.get(decodeURIComponent(path));
+      editor.value = data.content;
+      updatePreview();
+    } catch (e) {
+      editor.value = '# 新笔记\n\n开始写作...';
+      updatePreview();
+    }
+  }
+
+  function updatePreview() {
+    previewContent.innerHTML = marked.parse(editor.value);
+  }
+
+  async function saveNote() {
+    try {
+      saveStatus.textContent = '保存中...';
+      await API.update(decodeURIComponent(path), editor.value);
+      isDirty = false;
+      saveStatus.textContent = '已保存';
+      setTimeout(() => { saveStatus.textContent = ''; }, 2000);
+    } catch (e) {
+      saveStatus.textContent = '保存失败';
+    }
+  }
+
+  editor.addEventListener('input', () => {
+    updatePreview();
+    if (!isDirty) {
+      isDirty = true;
+      saveStatus.textContent = '未保存';
+    }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNote, 2000);
+  });
+
+  saveBtn.addEventListener('click', saveNote);
+
+  let previewOnly = false;
+  previewToggle.addEventListener('click', () => {
+    previewOnly = !previewOnly;
+    if (previewOnly) {
+      editor.style.display = 'none';
+      previewToggle.textContent = '编辑';
+      previewPane.style.width = '100%';
+    } else {
+      editor.style.display = '';
+      previewToggle.textContent = '预览';
+      previewPane.style.width = '';
+    }
+  });
+
+  document.getElementById('delete-btn')?.addEventListener('click', async () => {
+    if (!confirm('确定要删除这篇笔记吗？此操作不可撤销。')) return;
+    try {
+      await API.delete(decodeURIComponent(path));
+      window.location.href = '/';
+    } catch (e) {
+      saveStatus.textContent = '删除失败';
+    }
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (isDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  loadNote();
+}

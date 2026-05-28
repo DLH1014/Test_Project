@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}编辑笔记{% endblock %}
+{% block content %}
+<div class="editor-layout">
+  <div class="editor-pane">
+    <div class="editor-toolbar">
+      <button class="btn btn-primary" id="save-btn">保存</button>
+      <button class="btn" id="preview-toggle">预览</button>
+      <button class="btn btn-danger" id="delete-btn">删除</button>
+      <a href="/" class="back-link">← 返回列表</a>
+      <span id="save-status" class="save-status"></span>
+    </div>
+    <textarea id="editor" class="editor" placeholder="在此输入 Markdown 内容..."></textarea>
+  </div>
+  <aside class="preview-pane editor-preview" id="preview-pane">
+    <div class="preview-header">预览</div>
+    <div id="preview-content" class="preview-content"></div>
+  </aside>
+</div>
+{% endblock %}
