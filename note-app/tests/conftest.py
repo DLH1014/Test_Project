@@ -17,10 +17,12 @@ def service(notes_dir):
 
 
 @pytest.fixture
-def client(notes_dir):
-    """创建一个使用临时笔记目录的测试客户端（通过重新导入使用新的 NOTES_DIR）"""
-    import importlib
+def client(notes_dir, monkeypatch):
+    """创建一个使用临时笔记目录的测试客户端（通过环境变量注入）"""
+    import sys
+    monkeypatch.setenv("NOTES_DIR", notes_dir)
+    # 清除缓存的 main 模块，强制重新导入读取新环境变量
+    if "main" in sys.modules:
+        del sys.modules["main"]
     import main
-    main.NOTES_DIR = notes_dir
-    importlib.reload(main)
     return TestClient(main.app)
