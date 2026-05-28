@@ -1,5 +1,4 @@
 import pytest
-import os
 from fastapi.testclient import TestClient
 from notes_service import NotesService
 
@@ -19,8 +18,9 @@ def service(notes_dir):
 
 @pytest.fixture
 def client(notes_dir):
-    """创建一个使用临时笔记目录的测试客户端"""
+    """创建一个使用临时笔记目录的测试客户端（通过重新导入使用新的 NOTES_DIR）"""
+    import importlib
     import main
     main.NOTES_DIR = notes_dir
-    from main import app
-    return TestClient(app)
+    importlib.reload(main)
+    return TestClient(main.app)
