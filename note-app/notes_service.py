@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import List, Dict
 from datetime import datetime
@@ -47,3 +48,39 @@ class NotesService:
                 "summary": summary,
             })
         return notes
+
+    def create_note(self, title: str) -> str:
+        """创建新笔记，自动处理文件名冲突"""
+        filename = re.sub(r'[^\w一-鿿\-]', '_', title.strip())
+        if not filename:
+            filename = "untitled"
+        filename = filename[:50]
+
+        p = self.notes_dir / f"{filename}.md"
+        counter = 1
+        while p.exists():
+            p = self.notes_dir / f"{filename}_{counter}.md"
+            counter += 1
+
+        content = f"# {title}\n\n"
+        p.write_text(content, encoding="utf-8")
+        return p.relative_to(self.notes_dir).as_posix()
+
+    def get_note(self, note_path: str) -> str:
+        """读取笔记内容"""
+        p = self._safe_path(note_path)
+        if not p.exists():
+            raise FileNotFoundError(f"Note not found: {note_path}")
+        return p.read_text(encoding="utf-8")
+
+    def update_note(self, note_path: str, content: str) -> None:
+        """写入笔记内容"""
+        p = self._safe_path(note_path)
+        p.write_text(content, encoding="utf-8")
+
+    def delete_note(self, note_path: str) -> None:
+        """删除笔记文件"""
+        p = self._safe_path(note_path)
+        if not p.exists():
+            raise FileNotFoundError(f"Note not found: {note_path}")
+        p.unlink()

@@ -69,3 +69,60 @@ def test_safe_path_traversal(service: NotesService):
         service._safe_path("../../etc/passwd")
     with pytest.raises(ValueError):
         service._safe_path("../secret.md")
+
+
+def test_create_note(service: NotesService, notes_dir: str):
+    """创建笔记应生成 .md 文件并返回路径"""
+    import os
+    path = service.create_note("测试笔记")
+    assert path.endswith(".md")
+    full_path = os.path.join(notes_dir, path)
+    assert os.path.exists(full_path)
+    content = open(full_path, encoding="utf-8").read()
+    assert "# 测试笔记" in content
+
+
+def test_create_note_duplicate_name(service: NotesService, notes_dir: str):
+    """同名笔记应自动追加编号"""
+    import os
+    p1 = service.create_note("测试")
+    p2 = service.create_note("测试")
+    assert p1 != p2
+    assert os.path.exists(os.path.join(notes_dir, p1))
+    assert os.path.exists(os.path.join(notes_dir, p2))
+
+
+def test_get_note(service: NotesService):
+    """获取笔记内容"""
+    path = service.create_note("获取测试")
+    content = service.get_note(path)
+    assert "# 获取测试" in content
+
+
+def test_get_note_not_found(service: NotesService):
+    """不存在的笔记应抛异常"""
+    with pytest.raises(FileNotFoundError):
+        service.get_note("不存在的笔记.md")
+
+
+def test_update_note(service: NotesService, notes_dir: str):
+    """更新笔记内容"""
+    import os
+    path = service.create_note("更新测试")
+    service.update_note(path, "新的内容")
+    content = open(os.path.join(notes_dir, path), encoding="utf-8").read()
+    assert content == "新的内容"
+
+
+def test_delete_note(service: NotesService, notes_dir: str):
+    """删除笔记"""
+    import os
+    path = service.create_note("删除测试")
+    service.delete_note(path)
+    assert not os.path.exists(os.path.join(notes_dir, path))
+
+
+def test_delete_note_not_found(service: NotesService):
+    """删除不存在的笔记应抛异常"""
+    with pytest.raises(FileNotFoundError):
+        service.delete_note("不存在.md")
