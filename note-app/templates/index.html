@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}我的笔记{% endblock %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="搜索笔记..." autocomplete="off">
+    </div>
+    <nav class="dir-tree">
+      <div class="dir-item active" data-prefix="">📁 所有笔记</div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="toolbar">
+      <h1>我的笔记</h1>
+      <button class="btn btn-primary" id="new-note-btn">+ 新建笔记</button>
+    </header>
+    <div id="note-list" class="note-list">
+      <div class="empty-state">
+        <p>还没有笔记，点击"新建笔记"开始吧</p>
+      </div>
+    </div>
+  </main>
+
+  <aside class="preview-pane" id="preview-pane">
+    <div class="preview-placeholder">
+      <p>选择一篇笔记查看内容</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
